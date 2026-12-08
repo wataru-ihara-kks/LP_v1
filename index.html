@@ -669,6 +669,46 @@ footer .copy{ margin-top:22px; padding-top:18px; border-top:1px solid rgba(255,2
   }
   .fixed-cta .btn{ padding:15px; font-size:.95rem; box-shadow:none; }
 }
+
+/* サイト内ナビゲーション：PCは横並び、タブレット・スマホは開閉式 */
+html{scroll-padding-top:90px;}
+section[id]{scroll-margin-top:90px;}
+.site-header .wrap{gap:20px;}
+.site-header .logo{flex:0 0 auto;}
+.main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(9px,1.2vw,18px);margin-left:auto;}
+.main-nav a{color:var(--ink);font-size:.78rem;font-weight:700;line-height:1.4;text-decoration:none;white-space:nowrap;padding:12px 0;transition:color .2s ease;}
+.main-nav a:hover,.main-nav a:focus-visible{color:var(--blue);}
+.main-nav .nav-contact{background:var(--blue);color:#fff;padding:12px 16px;border-radius:999px;}
+.main-nav .nav-contact:hover,.main-nav .nav-contact:focus-visible{background:var(--blue-dark);color:#fff;}
+.menu-toggle{display:none;align-items:center;justify-content:center;gap:9px;border:1px solid var(--blue-line);border-radius:8px;background:#fff;color:var(--blue-deep);font:700 .82rem var(--sans);cursor:pointer;min-height:44px;padding:9px 12px;}
+.menu-bars{display:flex;flex-direction:column;justify-content:center;gap:4px;width:20px;height:20px;}
+.menu-bars span{display:block;height:2px;width:20px;background:currentColor;transition:transform .2s,opacity .2s;}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(2){opacity:0;}
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+@media(max-width:1180px){
+  .site-header .logo .txt small{display:none;}
+  .site-header .logo .txt{font-size:.92rem;}
+  .main-nav{gap:10px;}
+}
+@media(max-width:1000px){
+  .site-header .wrap{position:relative;}
+  .menu-toggle{display:inline-flex;margin-left:auto;flex:0 0 auto;}
+  .main-nav{display:none;position:absolute;top:100%;left:24px;right:24px;z-index:100;margin:0;max-height:calc(100dvh - 85px);overflow-y:auto;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid var(--blue-line);border-radius:0 0 12px 12px;box-shadow:var(--shadow-m);padding:8px 14px 14px;}
+  .main-nav.is-open{display:flex;}
+  .main-nav a{font-size:.95rem;padding:13px 12px;border-bottom:1px solid var(--blue-tint);white-space:normal;min-height:46px;}
+  .main-nav .nav-contact{text-align:center;margin-top:12px;border-bottom:0;}
+}
+@media(max-width:600px){
+  .site-header .logo .txt{font-size:.85rem;}
+  .site-header .logo .mark{width:32px;height:32px;}
+  .site-header .logo{gap:7px;min-width:0;}
+  .menu-toggle{gap:5px;padding:8px;}
+  .menu-toggle .menu-text{font-size:.7rem;}
+  .main-nav{left:12px;right:12px;}
+  html{scroll-padding-top:70px;}
+  section[id]{scroll-margin-top:70px;}
+}
 </style>
 <!-- User Heat Tag -->
 <script type="text/javascript">
@@ -693,7 +733,20 @@ footer .copy{ margin-top:22px; padding-top:18px; border-top:1px solid rgba(255,2
         <small>姿勢・動作と身体リスクの専門家による健康支援サービス</small>
       </span>
     </a>
-    <a href="#contact" class="header-cta">職場の困りごとについて相談する</a>
+    <nav class="main-nav" id="main-nav" aria-label="サイト内メニュー">
+      <a href="#worry">職場の課題</a>
+      <a href="#service">サービス</a>
+      <a href="#reason">支援の特徴</a>
+      <a href="#flow">ご利用の流れ</a>
+      <a href="#profile">代表紹介</a>
+      <a href="kids.html">KIDS</a>
+      <a href="life.html">LIFE</a>
+      <a href="#contact" class="nav-contact">お問い合わせ</a>
+    </nav>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="メニューを開く">
+      <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="menu-text">メニュー</span>
+    </button>
   </div>
 </header>
 
@@ -1006,6 +1059,35 @@ footer .copy{ margin-top:22px; padding-top:18px; border-top:1px solid rgba(255,2
 </div>
 
 <script>
+
+  // モバイル用ナビゲーション
+  var menuButton=document.getElementById('menu-toggle');
+  var menu=document.getElementById('main-nav');
+  function closeMenu(){
+    if(!menu||!menuButton)return;
+    menu.classList.remove('is-open');
+    menuButton.setAttribute('aria-expanded','false');
+    menuButton.setAttribute('aria-label','メニューを開く');
+  }
+  if(menu&&menuButton){
+    menuButton.addEventListener('click',function(){
+      var opening=!menu.classList.contains('is-open');
+      menu.classList.toggle('is-open',opening);
+      menuButton.setAttribute('aria-expanded',String(opening));
+      menuButton.setAttribute('aria-label',opening?'メニューを閉じる':'メニューを開く');
+    });
+    menu.querySelectorAll('a').forEach(function(link){
+      link.addEventListener('click',closeMenu);
+    });
+    document.addEventListener('click',function(event){
+      if(!menu.contains(event.target)&&!menuButton.contains(event.target))closeMenu();
+    });
+    document.addEventListener('keydown',function(event){
+      if(event.key==='Escape'&&menu.classList.contains('is-open')){closeMenu();menuButton.focus();}
+    });
+    window.addEventListener('resize',function(){if(window.innerWidth>1000)closeMenu();},{passive:true});
+  }
+
   // 年号の自動更新
   document.getElementById('year').textContent = new Date().getFullYear();
 
